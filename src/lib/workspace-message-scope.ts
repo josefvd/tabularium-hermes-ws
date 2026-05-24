@@ -24,12 +24,11 @@ export function buildWorkspaceDirective(workspace: WorkspaceScope): string {
 
 export function buildWorkspaceScopedTextMessage(
   message: string,
-  workspace: WorkspaceScope | null | undefined,
+  _workspace: WorkspaceScope | null | undefined,
 ): string {
-  if (message.includes('<workspace_context active="true"')) return message
-  const directive = workspace ? buildWorkspaceDirective(workspace) : ''
-  if (!directive) return message
-  return `${directive}\n\n${message}`
+  // Tabularium: directive injection disabled — it produced a duplicate user
+  // bubble (optimistic + persisted). Gateway still has WORKSPACE_NAME env.
+  return message
 }
 
 export function stripWorkspaceDirective(message: string): string {
