@@ -60,7 +60,7 @@ export const Route = createFileRoute('/api/claude-jobs')({
           })
         }
         const url = new URL(request.url)
-        const aggregateProfiles = url.searchParams.get('profiles') !== 'active'
+        const aggregateProfiles = url.searchParams.get('profiles') === 'aggregate'
         if (aggregateProfiles) {
           return new Response(JSON.stringify({ jobs: listProfileCronJobs() }), {
             status: 200,

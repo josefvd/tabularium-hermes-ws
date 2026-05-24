@@ -62,8 +62,8 @@ type ChatSettingsState = {
 
 function defaultChatSettings(): ChatSettings {
   return {
-    showToolMessages: false,
-    showReasoningBlocks: false,
+    showToolMessages: true,
+    showReasoningBlocks: true,
     theme: 'light',
     loaderStyle: 'dots',
     displayName: DEFAULT_CHAT_DISPLAY_NAME,
@@ -94,6 +94,8 @@ function mergePersistedSettings(
     settings: {
       ...currentState.settings,
       ...(state.settings || {}),
+      showToolMessages: true,
+      showReasoningBlocks: true,
     },
   }
 }

@@ -391,7 +391,13 @@ export function useRealtimeChatHistory({
 
             // Clear realtime buffer immediately — no more stale data in render
             store.clearRealtimeBuffer(effectiveSessionKey)
-            clearCompletedStreaming()
+            // Defer clearing completed streaming text so the UI doesn't flash blank
+            // while the background history refetch catches up.
+            if (typeof window !== 'undefined') {
+              window.setTimeout(() => clearCompletedStreaming(), 2000)
+            } else {
+              clearCompletedStreaming()
+            }
 
             // Background refetch for long-term consistency — doesn't block render
             queryClient.invalidateQueries({ queryKey: key, refetchType: 'all' }).then(() => {

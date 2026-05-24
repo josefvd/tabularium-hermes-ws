@@ -30,6 +30,10 @@ import {
   selectChatProfileDisplayName,
   useChatSettingsStore,
 } from '@/hooks/use-chat-settings'
+
+function selectShowReasoningBlocks(state: { settings: { showReasoningBlocks: boolean } }) {
+  return state.settings.showReasoningBlocks
+}
 import { cn } from '@/lib/utils'
 import {
   buildHermesActivitySummary,
@@ -2214,6 +2218,7 @@ function MessageItemComponent({
     isUser && (hasText || hasAttachments || hasInlineImages)
 
   // Get tool calls from this message (for assistant messages)
+  const showReasoningBlocks = useChatSettingsStore(selectShowReasoningBlocks)
   const toolCalls = role === 'assistant' ? getToolCallsFromMessage(message) : []
   const embeddedStreamToolCalls = useMemo(() => {
     const value = (message as any).__streamToolCalls
@@ -2505,14 +2510,15 @@ function MessageItemComponent({
           the legacy ThinkingBubble in chat-message-list owns the visual and
           renders its own branched TuiActivityCard so we don't double up. */}
       {!isUser &&
-      finalToolSections.length > 0 &&
+      (finalToolSections.length > 0 || (showReasoningBlocks && thinking)) &&
       (hasText || !effectiveIsStreaming) ? (
         <div className="w-full max-w-[var(--chat-content-max-width)] flex">
           <div className="w-6 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1">
             <TuiActivityCard
               toolSections={finalToolSections}
-              thinking={null}
+              thinking={showReasoningBlocks ? thinking : null}
+              thinkingElapsedSeconds={showReasoningBlocks ? thinkingElapsedSeconds : 0}
               isStreaming={effectiveIsStreaming}
               expandAll={expandAllToolSections}
               formatLabel={formatToolDisplayLabel}

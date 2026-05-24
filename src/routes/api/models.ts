@@ -189,6 +189,27 @@ async function fetchClaudeModels(): Promise<Array<ModelEntry>> {
     .filter((e): e is ModelEntry => e !== null)
 }
 
+
+async function fetchVeniceModels(): Promise<Array<ModelEntry>> {
+  const headers: Record<string, string> = {}
+  if (BEARER_TOKEN) headers['Authorization'] = `Bearer ${BEARER_TOKEN}`
+  try {
+    const response = await fetch(`${CLAUDE_API}/api/venice-models`, { headers })
+    if (!response.ok) return []
+    const payload = asRecord(await response.json())
+    const rawModels = Array.isArray(payload.models)
+      ? payload.models
+      : Array.isArray(payload.data)
+        ? payload.data
+        : []
+    return rawModels
+      .map(normalizeModel)
+      .filter((e): e is ModelEntry => e !== null)
+  } catch {
+    return []
+  }
+}
+
 export const Route = createFileRoute('/api/models')({
   server: {
     handlers: {
@@ -218,6 +239,12 @@ export const Route = createFileRoute('/api/models')({
             const hermesModels = await fetchClaudeModels()
             models = mergeModelEntries(models, hermesModels)
             source = source === 'models.json' ? 'models.json+hermes-agent' : 'hermes-agent'
+          }
+
+          const veniceModels = await fetchVeniceModels()
+          if (veniceModels.length > 0) {
+            models = mergeModelEntries(models, veniceModels)
+            source = `${source}+venice`
           }
 
           // Merge auto-discovered local models (Ollama, Atomic Chat, etc.)

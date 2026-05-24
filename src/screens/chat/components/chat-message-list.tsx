@@ -23,6 +23,11 @@ import {
 } from '@/components/prompt-kit/chat-container'
 import { AssistantAvatar } from '@/components/avatars'
 import { cn } from '@/lib/utils'
+import { useChatSettingsStore } from '@/hooks/use-chat-settings'
+
+function selectShowReasoningBlocks(state: { settings: { showReasoningBlocks: boolean } }) {
+  return state.settings.showReasoningBlocks
+}
 import { hapticTap } from '@/lib/haptics'
 import { CHAT_OPEN_MESSAGE_SEARCH_EVENT } from '@/screens/chat/chat-events'
 
@@ -31,7 +36,7 @@ import { CHAT_OPEN_MESSAGE_SEARCH_EVENT } from '@/screens/chat/chat-events'
  *  indicator disappears — prevents a flash of blank space (Bug 2 fix).
  *  Keep this short so tool pills appear immediately and the shimmer only
  *  bridges the gap until the first tool/text event arrives. */
-const THINKING_GRACE_PERIOD_MS = 300
+const THINKING_GRACE_PERIOD_MS = 2000
 
 const TOOL_EMOJIS: Record<string, string> = {
   web_search: '🔍',
@@ -590,6 +595,7 @@ function ChatMessageListComponent({
   isCompacting = false,
   sending = false,
 }: ChatMessageListProps) {
+  const showReasoningBlocks = useChatSettingsStore(selectShowReasoningBlocks)
   const anchorRef = useRef<HTMLDivElement | null>(null)
   const lastUserRef = useRef<HTMLDivElement | null>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
@@ -1871,7 +1877,7 @@ function ChatMessageListComponent({
                             state,
                           }
                         })}
-                        thinking={null}
+                        thinking={showReasoningBlocks ? streamingThinking : null}
                         isStreaming={true}
                         formatLabel={(name) => name.replace(/_/g, ' ')}
                         formatArg={(_name, args) => {

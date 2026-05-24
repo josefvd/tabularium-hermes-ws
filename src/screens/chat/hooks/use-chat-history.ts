@@ -200,8 +200,17 @@ function isSameUserMessage(a: ChatMessage, b: ChatMessage): boolean {
   const bClientId = getMessageClientId(b)
   if (aClientId && bClientId && aClientId === bClientId) return true
 
-  const aText = textFromMessage(a).trim()
-  const bText = textFromMessage(b).trim()
+  const legacyText = (msg: ChatMessage) => {
+    const raw = msg as Record<string, unknown>
+    for (const key of ['text', 'body', 'message']) {
+      const val = raw[key]
+      if (typeof val === 'string' && val.trim().length > 0) return val.trim()
+    }
+    return textFromMessage(msg).trim()
+  }
+
+  const aText = legacyText(a)
+  const bText = legacyText(b)
   if (aText && bText && aText === bText) return true
 
   const aAttachments = getAttachmentSignature(a)
@@ -537,8 +546,21 @@ export function useChatHistory({
             typeof c.text === 'string' &&
             c.text.trim().length > 0,
         )
-        if (!hasText) return false
+        const hasToolCall = content.some(
+          (c: any) =>
+            c.type === 'toolCall' ||
+            c.type === 'tool_use' ||
+            c.type === 'toolUse',
+        )
+        if (!hasText && !(showToolMessages && hasToolCall)) return false
 
+        return true
+      }
+
+      if (
+        showToolMessages &&
+        (msg.role === 'tool' || msg.role === 'toolResult')
+      ) {
         return true
       }
 

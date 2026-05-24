@@ -191,6 +191,12 @@ export async function deleteSession(sessionId: string): Promise<void> {
 export async function getMessages(
   sessionId: string,
 ): Promise<Array<ClaudeMessage>> {
+  if (getCapabilities().enhancedChat) {
+    const resp = await claudeGet<{ items: Array<ClaudeMessage>; total: number }>(
+      `/api/sessions/${sessionId}/messages`,
+    )
+    return resp.items
+  }
   if (getCapabilities().dashboard.available) {
     const resp = await getDashboardSessionMessages(sessionId)
     return resp.messages as Array<ClaudeMessage>

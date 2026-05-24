@@ -1155,8 +1155,12 @@ export function ChatScreen({
       activeSendRef.current = null
       refreshHistoryRef.current()
       setSending(false)
-      // Clear waitingForResponse so ThinkingBubble hides and message renders
-      streamFinish()
+      // Defer stream teardown so merged history renders before the placeholder clears
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => streamFinish(), 1500)
+      } else {
+        streamFinish()
+      }
       // Play notification sound if the user opted in (Settings → Chat).
       // Read directly from the store to avoid re-creating this callback on every settings change.
       if (useChatSettingsStore.getState().settings.soundOnChatComplete) {

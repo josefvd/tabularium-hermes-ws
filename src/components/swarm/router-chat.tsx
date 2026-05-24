@@ -504,8 +504,11 @@ export function RouterChat({
           ) : null}
         </div>
 
-        {!embedded && results ? (
-          <div className="max-h-64 overflow-y-auto border-t border-[var(--theme-border)] px-5 py-3">
+        {results ? (
+          <div className={cn(
+            'overflow-y-auto border-t border-[var(--theme-border)]',
+            embedded ? 'max-h-48 px-3 py-2' : 'max-h-64 px-5 py-3',
+          )}>
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
               <span>Dispatch results</span>
               <span className="inline-flex items-center gap-1 text-[var(--theme-muted)]">
@@ -566,7 +569,12 @@ export function RouterChat({
                       Delivered, waiting for checkpoint. Orchestrator loop can follow up.
                     </div>
                   ) : null}
-                  {r.output ? (
+                  {r.output && /Delivered to live tmux/i.test(r.output) ? (
+                    <div className="mt-2 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-bg)] p-2 text-[11px] text-[var(--theme-text)]">
+                      Task sent to live worker session. Open the <strong>Runtime</strong> tab to watch output, or <strong>Inbox</strong> after checkpoint.
+                    </div>
+                  ) : null}
+                  {r.output && !/Delivered to live tmux/i.test(r.output) ? (
                     <pre className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap text-[var(--theme-text)]">
                       {r.output.length > 1800
                         ? `${r.output.slice(0, 1800)}…\n[truncated]`
